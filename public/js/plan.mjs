@@ -1,0 +1,6 @@
+import { allocate } from './core.mjs';
+import { load, save } from './store.mjs';
+let state = load(); const input = document.querySelector('#budget-hours'); const message = document.querySelector('#budget-message'); const list = document.querySelector('#plan-list'); input.value = state.budget;
+function render() { const allocation = allocate(state.courses, state.budget); list.innerHTML = allocation.length ? allocation.map((item) => `<article class="plan-row"><div><strong>${item.name}</strong><p>${item.credits} credits × ${item.priority === 3 ? 'high' : item.priority === 2 ? 'medium' : 'low'} priority</p></div><strong>${item.hours}h</strong></article>`).join('') : '<div class="empty"><h3>Your plan will appear here</h3><p>Add a course first, then set your weekly hours.</p></div>'; }
+document.querySelector('#save-budget').addEventListener('click', () => { const hours = Number(input.value); if (!Number.isInteger(hours) || hours < 1 || hours > 80) { message.textContent = 'Enter a whole number from 1 to 80.'; return; } state.budget = hours; if (!save(state)) { message.textContent = 'Your browser could not save this budget.'; return; } message.textContent = 'Weekly budget saved.'; render(); });
+document.querySelector('#print-plan').addEventListener('click', () => window.print()); render();
